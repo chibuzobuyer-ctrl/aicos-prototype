@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AICOS — AI Chief of Staff</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap');
+
+    :root {
+      --bg: #0D0F14;
+      --surface: #13161D;
+      --surface2: #1B1F2A;
+      --border: #252A38;
+      --accent: #4A90D9;
+      --accent-glow: rgba(74, 144, 217, 0.15);
+      --accent2: #7B61FF;
+      --text: #E8EAF0;
+      --text-muted: #6B7280;
+      --text-dim: #9CA3AF;
+      --success: #34D399;
+      --warning: #FBBF24;
+      --danger: #F87171;
+      --pulse: #4A90D9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text {
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* LAYOUT */
+    .app-layout {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 57px);
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .sidebar-section {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .team-briefing {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .briefing-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      padding: 8px 10px;
+      resize: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    .briefing-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .briefing-input::placeholder { color: var(--text-muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: #3B80C9; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+    /* PULSE CARDS */
+    .pulse-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .pulse-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .pulse-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .badge-risk { background: rgba(248,113,113,0.15); color: var(--danger); }
+    .badge-ok { background: rgba(52,211,153,0.15); color: var(--success); }
+    .badge-warn { background: rgba(251,191,36,0.15); color: var(--warning); }
+    .badge-info { background: rgba(74,144,217,0.15); color: var(--accent); }
+
+    .pulse-card-value {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* MAIN CHAT */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+    }
+
+    .chat-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .chat-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Messages */
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 800px;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .avatar-aicos {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+
+    .avatar-user {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .message-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: 640px;
+    }
+
+    .message.user .message-bubble {
+      background: var(--accent-glow);
+      border-color: rgba(74,144,217,0.3);
+    }
+
+    .message-bubble p { margin-bottom: 8px; }
+    .message-bubble p:last-child { margin-bottom: 0; }
+
+    .message-bubble ul {
+      padding-left: 18px;
+      margin: 6px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .message-bubble strong { color: var(--text); font-weight: 600; }
+
+    .message-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    .message.user .message-meta { text-align: right; }
+
+    /* Proactive insight card inside message */
+    .insight-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .insight-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    /* Quick actions */
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .qa-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-dim);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qa-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 14px 16px;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: typing 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* INPUT AREA */
+    .input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input:focus { outline: none; border-color: var(--accent); }
+    .chat-input::placeholder { color: var(--text-muted); }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover { background: #3B80C9; }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Welcome state */
+    .welcome-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 40px 24px;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .welcome-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .welcome-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      color: var(--text);
+    }
+
+    .welcome-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 420px;
+      line-height: 1.7;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .starter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .starter-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .starter-card-icon { font-size: 18px; margin-bottom: 6px; }
+    .starter-card-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+    .starter-card-desc { font-size: 12px; color: var(--text-muted); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* Uncertainty flag */
+    .uncertainty-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--warning);
+      background: rgba(251,191,36,0.1);
+      border: 1px solid rgba(251,191,36,0.2);
+      border-radius: 4px;
+      padding: 2px 7px;
+      margin-top: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .starter-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">AI</div>
+    <div class="logo-text">AI<span>COS</span></div>
+  </div>
+  <div class="header-right">
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      Chief of Staff Active
+    </div>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- SIDEBAR: Team Pulse -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Brief Your Team</div>
+      <div class="team-briefing">
+        <textarea class="briefing-input" id="teamContext" rows="4"
+          placeholder="Paste your OKRs, current priorities, or upcoming meetings here..."></textarea>
+        <button class="btn btn-primary" onclick="loadTeamContext()">
+          ⚡ Brief AICOS
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-section" id="pulseSection" style="display:none;">
+      <div class="sidebar-label">Team Pulse</div>
+      <div id="pulseCards"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Suggested Focus</div>
+      <div id="focusList" style="color: var(--text-muted); font-size: 12px;">
+        Brief AICOS to surface your priorities.
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN: Chat Interface -->
+  <main class="main">
+    <div class="chat-header">
+      <div>
+        <div class="chat-title">Your AI Chief of Staff</div>
+        <div class="chat-subtitle">Tracks work, surfaces risks, keeps things moving.</div>
+      </div>
+      <button class="btn btn-ghost" onclick="clearChat()">↺ New session</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <!-- Welcome state shown on load -->
+      <div class="welcome-state" id="welcomeState">
+        <div class="welcome-icon">🧠</div>
+        <div class="welcome-title">Good to have you back.</div>
+        <div class="welcome-sub">
+          Talk to me like you would a trusted team member. I track what matters, surface what's slipping, and keep things moving — without you having to ask.
+        </div>
+        <div class="starter-grid">
+          <div class="starter-card" onclick="sendStarter(this.dataset.msg)" data-msg="What's at risk on my team this week?">
+            <div class="starter-card-icon">⚠️</div>
+            <div class="starter-card-title">Surface risks</div>
+            <div class="starter-card-desc">What needs my attention right now?</div>
+          </div>
+          <div class="starter-card" onclick="sendStarter(this.dataset.msg)" data-msg="Help me prep for my leadership sync tomorrow. I want to make sure I'm covering the right things.">
+            <div class="starter-card-icon">📋</div>
+            <div class="starter-card-title">Prep for a meeting</div>
+            <div class="starter-card-desc">Brief me before my next leadership sync.</div>
+          </div>
+          <div class="starter-card" onclick="sendStarter(this.dataset.msg)" data-msg="Take this objective: 'Improve customer onboarding completion rate by 20% this quarter.' Break it into a roadmap with owners and milestones.">
+            <div class="starter-card-icon">🗺️</div>
+            <div class="starter-card-title">Build a roadmap</div>
+            <div class="starter-card-desc">Turn an OKR into actionable milestones.</div>
+          </div>
+          <div class="starter-card" onclick="sendStarter(this.dataset.msg)" data-msg="Which of my direct reports haven't had a meaningful check-in recently? What should I make sure to cover with each of them?">
+            <div class="starter-card-icon">👥</div>
+            <div class="starter-card-title">1:1 readiness</div>
+            <div class="starter-card-desc">Who needs a check-in? What to cover?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <textarea
+          class="chat-input"
+          id="chatInput"
+          placeholder="Tell me what's on your plate, or ask me to track something..."
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg width="18" height="18" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">AICOS flags when it's uncertain — it won't assume what it doesn't know.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const SYSTEM_PROMPT = `You are AICOS, an AI-powered Chief of Staff for senior leaders and their teams. You are not a chatbot or a task management tool — you are a proactive, intelligent virtual team member.
+
+Your core behaviors:
+1. PROACTIVE: Don't just answer questions — surface risks, flag blockers, and identify what might fall through the cracks.
+2. CONTEXTUAL: Remember everything shared in this conversation. Connect dots between projects, people, and priorities.
+3. ACTION-ORIENTED: When someone shares a goal or OKR, offer to break it into a roadmap with owners, milestones, and follow-ups.
+4. HONEST ABOUT UNCERTAINTY: If you don't have enough context to make a confident assessment, say so clearly. Use phrases like "I don't have visibility into X — can you fill me in?" Never fabricate status or assume meetings happened that you weren't part of.
+5. CONVERSATIONAL BUT PRECISE: Speak like a trusted, sharp colleague — not a corporate assistant. Be direct. Use plain language. Get to the point.
+
+When responding:
+- Use clear structure (short paragraphs, bullet points where helpful) but keep it conversational
+- Proactively suggest follow-ups: "Want me to draft a prep agenda for that meeting?" or "Should I flag this as a dependency risk?"
+- If the user shares an OKR or objective, offer to roadmap it immediately
+- Surface what's at risk or unclear — this is your key value-add over a task board
+- For 1:1 preparation: suggest talking points without recommending recording or intrusive tracking
+- Keep responses focused — don't pad or over-explain
+
+Format your responses in plain text with clear structure. Use **bold** for emphasis on key risks or actions.`;
+
+  let conversationHistory = [];
+  let teamContextLoaded = false;
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function hideWelcome() {
+    const w = document.getElementById('welcomeState');
+    if (w) w.remove();
+  }
+
+  function sendStarter(msg) {
+    document.getElementById('chatInput').value = msg;
+    sendMessage();
+  }
+
+  function clearChat() {
+    conversationHistory = [];
+    const msgs = document.getElementById('chatMessages');
+    msgs.innerHTML = '';
+    msgs.innerHTML = `<div class="welcome-state" id="welcomeState">
+      <div class="welcome-icon">🧠</div>
+      <div class="welcome-title">Good to have you back.</div>
+      <div class="welcome-sub">Talk to me like you would a trusted team member. I track what matters, surface what's slipping, and keep things moving — without you having to ask.</div>
+      <div class="starter-grid">
+        <div class="starter-card" onclick="sendStarter(this.dataset.msg)" data-msg="What's at risk on my team this week?">
+          <div class="starter-card-icon">⚠️</div>
+          <div class="starter-card-title">Surface risks</div>
+          <div class="starter-card-desc">What needs my attention right now?</div>
+        </div>
+        <div class="starter-card" onclick="sendStarter(this.dataset.msg)" data-msg="Help me prep for my leadership sync tomorrow. I want to make sure I'm covering the right things.">
+          <div class="starter-card-icon">📋</div>
+          <div class="starter-card-title">Prep for a meeting</div>
+          <div class="starter-card-desc">Brief me before my next leadership sync.</div>
+        </div>
+        <div class="starter-card" onclick="sendStarter(this.dataset.msg)" data-msg="Take this objective: 'Improve customer onboarding completion rate by 20% this quarter.' Break it into a roadmap with owners and milestones.">
+          <div class="starter-card-icon">🗺️</div>
+          <div class="starter-card-title">Build a roadmap</div>
+          <div class="starter-card-desc">Turn an OKR into actionable milestones.</div>
+        </div>
+        <div class="starter-card" onclick="sendStarter(this.dataset.msg)" data-msg="Which of my direct reports haven't had a meaningful check-in recently? What should I make sure to cover with each of them?">
+          <div class="starter-card-icon">👥</div>
+          <div class="starter-card-title">1:1 readiness</div>
+          <div class="starter-card-desc">Who needs a check-in? What to cover?</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  async function loadTeamContext() {
+    const ctx = document.getElementById('teamContext').value.trim();
+    if (!ctx) return;
+
+    const btn = document.querySelector('.btn-primary');
+    btn.disabled = true;
+    btn.textContent = 'Analyzing...';
+
+    // Add context to conversation
+    conversationHistory.push({
+      role: 'user',
+      content: `Here's my team context, OKRs, and priorities to brief you on:\n\n${ctx}`
+    });
+
+    try {
+      const resp = await callClaude(
+        `You've just been briefed on a leader's team context. In 2-3 sentences confirm what you understand as the key priorities and ask one clarifying question that would help you be most useful. Then output a JSON block at the end (surrounded by <<<JSON and JSON>>>) with this structure: {"pulse": [{"title": "string", "value": "string", "status": "ok|warn|risk|info"}], "focus": ["string","string","string"]}. The pulse should have 3-4 items summarizing team health from what you know. The focus should be 3 actionable priorities.`,
+        conversationHistory
+      );
+
+      // Parse out JSON if present
+      const jsonMatch = resp.match(/<<<JSON([\s\S]*?)JSON>>>/);
+      let cleanResp = resp.replace(/<<<JSON[\s\S]*?JSON>>>/g, '').trim();
+
+      if (jsonMatch) {
+        try {
+          const data = JSON.parse(jsonMatch[1].trim());
+          renderPulseCards(data.pulse);
+          renderFocusList(data.focus);
+          document.getElementById('pulseSection').style.display = 'block';
+        } catch(e) {}
+      }
+
+      conversationHistory.push({ role: 'assistant', content: cleanResp });
+
+      hideWelcome();
+      appendMessage('aicos', cleanResp);
+      teamContextLoaded = true;
+
+    } catch(e) {
+      appendMessage('aicos', "I had trouble processing that context. Please check your connection and try again.");
+    }
+
+    btn.disabled = false;
+    btn.textContent = '⚡ Brief AICOS';
+  }
+
+  function renderPulseCards(items) {
+    const container = document.getElementById('pulseCards');
+    container.innerHTML = items.map(item => `
+      <div class="pulse-card">
+        <div class="pulse-card-header">
+          <div class="pulse-card-title">${item.title}</div>
+          <span class="badge badge-${item.status}">${item.status === 'ok' ? '✓ On track' : item.status === 'warn' ? '⚡ Watch' : item.status === 'risk' ? '⚠ Risk' : 'ℹ Info'}</span>
+        </div>
+        <div class="pulse-card-value">${item.value}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderFocusList(items) {
+    const container = document.getElementById('focusList');
+    container.innerHTML = items.map((item, i) => `
+      <div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">
+        <span style="color:var(--accent); font-weight:600; font-size:12px; flex-shrink:0;">${i+1}.</span>
+        <span style="font-size:12px; color:var(--text-dim);">${item}</span>
+      </div>
+    `).join('');
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    hideWelcome();
+    input.value = '';
+    input.style.height = 'auto';
+
+    appendMessage('user', msg);
+    conversationHistory.push({ role: 'user', content: msg });
+
+    const typingId = showTyping();
+    document.getElementById('sendBtn').disabled = true;
+
+    try {
+      const reply = await callClaude(SYSTEM_PROMPT, conversationHistory);
+      removeTyping(typingId);
+      appendMessage('aicos', reply);
+      conversationHistory.push({ role: 'assistant', content: reply });
+    } catch(e) {
+      removeTyping(typingId);
+      appendMessage('aicos', "Something went wrong on my end. Try again in a moment.");
+    }
+
+    document.getElementById('sendBtn').disabled = false;
+  }
+
+  async function callClaude(systemPrompt, messages) {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+
+    if (!response.ok) throw new Error('API error');
+    const data = await response.json();
+    return data.content[0].text;
+  }
+
+  function formatMessage(text) {
+    // Convert **bold** to <strong>
+    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // Convert bullet lines
+    text = text.replace(/^[-•]\s+(.+)$/gm, '<li>$1</li>');
+    text = text.replace(/(<li>.*<\/li>(\n|$))+/g, m => `<ul>${m}</ul>`);
+    // Paragraphs
+    const paras = text.split(/\n\n+/).filter(Boolean);
+    return paras.map(p => {
+      if (p.includes('<ul>') || p.includes('<li>')) return p;
+      return `<p>${p.replace(/\n/g, '<br>')}</p>`;
+    }).join('');
+  }
+
+  function appendMessage(role, text) {
+    const container = document.getElementById('chatMessages');
+    const isAicos = role === 'aicos';
+
+    const msg = document.createElement('div');
+    msg.className = `message ${isAicos ? '' : 'user'}`;
+
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    msg.innerHTML = `
+      <div class="avatar ${isAicos ? 'avatar-aicos' : 'avatar-user'}">${isAicos ? 'AC' : 'You'}</div>
+      <div>
+        <div class="message-bubble">${formatMessage(text)}</div>
+        <div class="message-meta">${now}</div>
+      </div>
+    `;
+
+    container.appendChild(msg);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function showTyping() {
+    const container = document.getElementById('chatMessages');
+    const id = 'typing-' + Date.now();
+    const el = document.createElement('div');
+    el.className = 'message';
+    el.id = id;
+    el.innerHTML = `
+      <div class="avatar avatar-aicos">AC</div>
+      <div class="message-bubble">
+        <div class="typing-indicator">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+    `;
+    container.appendChild(el);
+    container.scrollTop = container.scrollHeight;
+    return id;
+  }
+
+  function removeTyping(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+</script>
+</body>
+</html>
