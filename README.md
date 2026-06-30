@@ -17,7 +17,7 @@ AICOS fixes that by maintaining continuity, proactively flagging gaps, and — c
 
 ## Try the Prototype
 
-**Live URL:** [Open AICOS Prototype](https://chibuzo-anyakora.github.io/aicos-prototype/)
+**Live URL:** [Open AICOS Prototype](https://chibuzobuyer-ctrl.github.io/aicos-prototype/)
 
 No login required. No data is stored. Everything runs in your browser session.
 
