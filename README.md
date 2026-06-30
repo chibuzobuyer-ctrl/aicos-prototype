@@ -126,7 +126,7 @@ This prototype demonstrates two things the homework asked for:
 
 ## Submission
 
-**GitHub Repository:** `https://github.com/chibuzo-anyakora/aicos-prototype`
+**GitHub Repository:** `https://github.com/chibuzobuyer-ctrl/aicos-prototype`
 **Tagged Commit:** `v1-submission`
 **Submitted by:** Chibuzo Anyakora
 **Role:** Sr. AI Product Lead – Business Incubation candidate
